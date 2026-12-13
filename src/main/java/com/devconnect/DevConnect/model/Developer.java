@@ -1,13 +1,10 @@
 package com.devconnect.DevConnect.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
 
 /**
  * Developer is a JPA entity mapped to the "developers" table.
@@ -15,79 +12,67 @@ import java.util.List;
  */
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperId.class)
 public class Developer {
-
-//    @EmbeddedId
-//    private DeveloperId developerId;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "developer_id")
     private Long developerId;
 
-    @Column(name = "name",
-            nullable = false)
+    @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "email",
-            nullable = false,
-            unique = true)
+    @Column(name = "email", nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone_number",
-            nullable = false,
-            unique = true)
+    @Column(name = "phone_number", nullable = false, unique = true)
     private String phoneNumber;
 
-    @Column(name = "bio",
-            nullable = false)
+    @Column(name = "bio", nullable = false)
     private String bio;
 
     private String city;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "developer_skills", //Join Table Name
-            joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
+            name = "developer_skills", // Join Table Name
+            joinColumns = @JoinColumn(name = "developer_id"), // FK pointing to this (Developer) entity
             inverseJoinColumns = @JoinColumn(name = "skill_id")
-     )
-    private List<Skill> skills;
+    )
+    private List<Skill> skills = new ArrayList<>();
 
-    @Column(name = "linkedin_url",
-            unique = true)
+    @Column(name = "linkedin_url", unique = true)
     private String linkedInURL;
 
-    @Column(name = "github_url",
-            unique = true)
+    @Column(name = "github_url", unique = true)
     private String githubInURL;
+
     private Double yearsOfExperience;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // One to Many with projects
+    // One to Many with projects (this developer is the owner)
     @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
-    @JsonIgnore
     private List<Project> ownedProjects = new ArrayList<>();
 
+    // Projects this developer is a member of (through ProjectMember)
     @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
     private List<ProjectMember> enrolledProjects = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
     }
 
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
 
     public Developer() { // Required by JPA — must have no-arg constructor
     }
@@ -96,17 +81,11 @@ public class Developer {
         this.developerId = developerId;
         this.name = name;
         this.email = email;
-        this.skills = new ArrayList<>();
-        createdAt = LocalDateTime.now();
     }
 
     public Developer(Long developerId, String name, String email, String phoneNumber) {
-        this.developerId = developerId;
-        this.name = name;
-        this.email = email;
-        this.skills = new ArrayList<>();
+        this(developerId, name, email);
         this.phoneNumber = phoneNumber;
-        createdAt = LocalDateTime.now();
     }
 
     // ─── Getters and Setters ─────────────────────────────────────
@@ -127,7 +106,7 @@ public class Developer {
     }
 
     public String getEmail() {
-        return this.email;
+        return email;
     }
 
     public void setEmail(String email) {
@@ -146,29 +125,25 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
-    public void setSkills(List<Skill> skills) {
+    /**
+     * REPLACES the skill set (the old version appended, so a PUT could never remove a skill).
+     * We mutate the existing list instead of swapping it, so Hibernate keeps tracking it.
+     */
+    public void setSkills(List<Skill> newSkills) {
         if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
-        this.skills.addAll(skills);
-
+        this.skills.clear();
+        if (newSkills != null) {
+            this.skills.addAll(newSkills);
+        }
     }
 
     public void addSkill(Skill skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
         }
         this.skills.add(skill);
-    }
-
-    public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
-        }
     }
 
     public String getLinkedInURL() {
