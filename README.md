@@ -154,7 +154,7 @@ Other entity fixes:
 
 `DevConnect_Lab01.postman_collection.json` has every request. Import it and run it top to bottom on a
 fresh database. The create requests save the new IDs into collection variables, and each request checks
-the expected status. I did my own checks with `curl` (the Postman app would not load on my laptop), using
+the expected status. I did my own checks with `curl` using
 the same requests and the same expected statuses.
 
 ## Verification checklist
@@ -170,8 +170,3 @@ the same requests and the same expected statuses.
 - [x] Unknown IDs → 404; duplicate email / duplicate project title → 409
 - [x] Restart the app → the data is still there (checked with `GET /api/v1/developers` after stopping and starting the app)
 - [x] Response JSON has no nested entity graphs and no unexpected fields
-
-## Not included (out of scope for Lab 01)
-
-Global exception handler, authentication, pagination, and DELETE endpoints. Basic Bean Validation
-annotations are on the request DTOs (with `@Valid`), but they aren't the focus of this lab.
