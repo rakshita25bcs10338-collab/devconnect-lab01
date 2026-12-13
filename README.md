@@ -1,10 +1,8 @@
-# DevConnect — Lab 01 (Group B)
+# DevConnect — Lab 01
 
 Spring Boot Lab 01: complete the **Developer** and **Project** modules end to end
 (controller → service → repository → PostgreSQL) with DTOs at the API boundary.
 
-- **Group:** B (starter: `ayushsharmasst/DevConnectGroupB`)
-- **Student:** Rakshita R
 - **Stack:** Java 17, Spring Boot 4.1.2, Spring Data JPA (Hibernate), PostgreSQL
 
 ## Setup
@@ -141,11 +139,10 @@ The client never sends `id`, `createdAt` or `updatedAt`. Updates keep the ID and
 - **Projects by developer:** returns projects the developer **owns** *or* is a **member** of. It uses
   JPQL with `LEFT JOIN p.members` and `DISTINCT`.
 
-## Model change from the starter
+## Model changes
 
-The Group B `Project` entity had no link to skills, so a project skill search had nothing to query.
-I added `Project.techStack` as a `@ManyToMany` to `Skill` (join table `project_skills`), the same way
-the Group C starter does it.
+The original `Project` entity had no link to skills, so a project skill search had nothing to query.
+I added `Project.techStack` as a `@ManyToMany` to `Skill` (join table `project_skills`).
 
 Other entity fixes:
 - `Developer.setSkills` used to **append** to the list, so a PUT could never remove a skill. It now
